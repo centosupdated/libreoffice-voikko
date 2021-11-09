@@ -11,7 +11,7 @@
 
 Name:           libreoffice-voikko
 Version:        5.0
-Release:        2%{?dist}
+Release:        6%{?dist}
 Summary:        Finnish spellchecker and hyphenator extension for LibreOffice
 
 License:        GPLv3+
@@ -20,8 +20,11 @@ URL:            http://voikko.puimula.org/
 Source0:        http://www.puimula.org/voikko-sources/%{name}/%{name}-%{version}.tar.gz
 # The usual format of test release URLs
 #Source0:        http://www.puimula.org/htp/testing/%{name}-%{version}rc2.tar.gz
+# https://github.com/voikko/libreoffice-voikko/pull/12
+Patch0:         0001-make-install-unpacked-flattens-the-python-hierarchy-.patch
 
 BuildRequires:    python3-devel
+BuildRequires:    make
 Requires:         python3-libvoikko
 Requires:         libreoffice-core%{?_isa}
 Requires:         libreoffice-pyuno%{?_isa}
@@ -34,20 +37,33 @@ provided by the Voikko library.
 
 %prep
 %setup -q
+%patch0 -p1 -b .fix.install-unpacked
 
 %build
 make extension-files %{?_smp_mflags}
 
 %install
 make install-unpacked DESTDIR=$RPM_BUILD_ROOT%{voikkoext}
+chmod 644 %{buildroot}%{voikkoext}/{icon.png,SettingsDialog_en_US.default}
 %py_byte_compile %{__python3} %{buildroot}%{voikkoext}
-
 
 %files
 %{voikkoext}
 %doc ChangeLog COPYING README
 
 %changelog
+* Tue Apr 20 2021 Mike FABIAN <mfabian@redhat.com> - 5.0-6
+- Related: rhbz#1862385 keep permissions 644 for icon.png and SettingsDialog_en_US.default
+
+* Tue Apr 20 2021 Mike FABIAN <mfabian@redhat.com> - 5.0-5
+- Related: rhbz#1862385 add tests/ folder and test script
+
+* Mon Apr 19 2021 Mike FABIAN <mfabian@redhat.com> - 5.0-4
+- Related: rhbz#1862385 add gating.yaml
+
+* Mon Apr 12 2021 Mike FABIAN <mfabian@redhat.com> - 5.0-3
+- Resolves: rhbz#1862385 fix make install-unpacked to keep hierarchy
+
 * Sun Aug 5 2018 Ville-Pekka Vainio <vpvainio AT iki.fi> - 5.0-2
 - Fix dependencies
 
